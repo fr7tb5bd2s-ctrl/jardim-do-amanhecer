@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jardim do Amanhecer</title>
+<meta name="theme-color" content="#101c30">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jardim">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" href="./icon-192.png">
+<style>
+@font-face{font-family:Jardim;src:url(jersey.woff2)}
+*{box-sizing:border-box}body{margin:0;color:#ffefd0;background:#101c30;font:16px/1.45 system-ui;text-align:center}
+[hidden]{display:none!important}
+main{position:fixed;inset:0;display:grid;overflow:auto;z-index:2;background:radial-gradient(ellipse at 50% 32%,#1d5360,#101c30 72%);padding:calc(20px + env(safe-area-inset-top)) 18px calc(26px + env(safe-area-inset-bottom))}
+section{margin:auto;max-width:360px;width:100%}img{width:128px;border-radius:22%;image-rendering:pixelated;box-shadow:0 6px #0a1422}
+h1{font:clamp(34px,10.8vw,46px)/.95 Jardim,system-ui;margin:20px 0 12px;text-shadow:0 4px #0d1828}
+p{margin:12px auto 22px;max-width:310px;color:#d5ebec}small{color:#9edcd6;font-weight:650;letter-spacing:2px;font-size:11px}
+button,a{display:block;width:100%;cursor:pointer;color:#122535;background:#ffca69;box-shadow:0 5px #ba643f;text-decoration:none;padding:11px 8px;border:0;border-radius:9px;font:26px Jardim,system-ui}
+button:active{transform:translateY(3px)}a{font:600 15px system-ui;color:#c5f1ee;background:none;margin-top:16px;box-shadow:none}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+output{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#101c30eb;color:#ffdf91;padding:8px 14px;border-radius:8px;font-size:14px;z-index:1;pointer-events:none;white-space:nowrap}
+@media(max-height:500px){img{width:66px}h1{font-size:32px;margin:6px}p{margin:6px auto 10px}a{margin-top:5px}}
+</style></head>
+<body>
+<main id="panel"><section>
+<img src="icon-192.png" alt="Ratinho de boné vermelho">
+<h1>Jardim do Amanhecer</h1>
+<small>JOGO ONLINE</small>
+<p id="info" role="status">Conectando ao jardim…</p>
+<button id="action" hidden>Instalar o jogo</button>
+<a id="play" hidden href="./?jogar=1">Jogar no navegador</a>
+</section></main>
+<output hidden></output>
+<script>
+const $=s=>document.querySelector(s),panel=$('main'),info=$('#info'),btn=$('button'),play=$('a'),note=$('output');
+const installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const running=installed||new URLSearchParams(location.search).has('jogar');
+let promptEvent;
+if(!running){
+ play.hidden=false;
+ info.textContent=ios?'No Safari, toque em Compartilhar, escolha “Adicionar à Tela de Início” e ative “Abrir como App da Web”.':'No Chrome, abra o menu ⋮ e escolha “Adicionar à tela inicial” ou “Instalar aplicativo”.';
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;btn.hidden=false;info.textContent='Coloque o jogo na tela inicial e jogue com seus amigos.'});
+ btn.onclick=async()=>{if(promptEvent){btn.hidden=true;await promptEvent.prompt();promptEvent=null}};
+ addEventListener('appinstalled',()=>{info.textContent='Pronto! Abra o Jardim pelo ícone na tela inicial.';btn.hidden=true});
+}else{
+ let frame,version='',req,pending='',deadline=0,since=0,connected=false,lastCheck=0,blocked=true;
+ function show(text,retry=false){panel.hidden=false;info.textContent=text;btn.textContent='Tentar de novo';btn.hidden=!retry;if(frame)frame.inert=true}
+ function drop(){
+  if(frame){try{frame.contentWindow.__ponte?.tchau()}catch{}frame.remove();frame=null}
+  pending=version='';note.hidden=true;connected=false;
+ }
+ function stop(text){req?.abort();req=null;blocked=true;drop();show(text,true)}
+ function openGame(tag){
+  drop();version=tag;since=Date.now();show('Entrando no jardim…');
+  frame=document.createElement('iframe');frame.title='Jardim do Amanhecer';
+  frame.allow='fullscreen; autoplay; gamepad';frame.allowFullscreen=true;frame.inert=true;
+  frame.src='../index.html?app='+Date.now();document.body.append(frame);
+ }
+ function tick(){
+  if(!frame||blocked||document.hidden)return;
+  let ready=false;
+  try{ready=!!frame.contentDocument.querySelector('#on2.so,#on2.com')}catch{}
+  if(!ready){
+   if(connected){since=Date.now();connected=false}
+   if(Date.now()-since>25000){stop('O servidor do jogo não respondeu. Vamos tentar reconectar.');return}
+   if(panel.hidden||Date.now()-since>6000)show('Conectando ao servidor…',true);
+  }else if(!connected||!panel.hidden){
+   panel.hidden=true;frame.inert=false;connected=true;frame.focus();
+  }
+  if(pending){
+   let seconds=Math.ceil((deadline-Date.now())/1000);
+   if(seconds<=0){openGame(pending);return}
+   note.hidden=false;note.textContent='Nova versão! Reiniciando em '+seconds+' s';
+  }
+ }
+ async function check(){
+  if(document.hidden||req)return;
+  if(!navigator.onLine){stop('Sem internet. Reconecte para jogar.');return}
+  const c=req=new AbortController(),timer=setTimeout(()=>c.abort(),9000);
+  lastCheck=Date.now();
+  try{
+   const r=await fetch('../index.html?ver='+lastCheck,{method:'HEAD',cache:'no-store',signal:c.signal});
+   if(req!==c)return;
+   if(!r.ok||!r.headers.get('content-type')?.includes('text/html'))throw Error();
+   const tag=r.headers.get('etag')||r.headers.get('last-modified')||r.headers.get('content-length')||'online';
+   blocked=false;
+   if(!frame)openGame(tag);
+   else if(tag!==version&&pending!==tag){pending=tag;deadline=Date.now()+10000}
+   else if(tag===version){pending='';note.hidden=true}
+   tick();
+  }catch{if(req===c)stop('Jogo indisponível. Confira sua conexão ou tente novamente em instantes.')}
+  finally{clearTimeout(timer);if(req===c)req=null}
+ }
+ btn.onclick=()=>{stop('Reconectando…');check()};
+ addEventListener('offline',()=>stop('Sem internet. Reconecte para jogar.'));
+ addEventListener('online',check);
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){blocked=true;req?.abort();req=null;show('Verificando conexão…')}
+  else check()
+ });
+ addEventListener('pageshow',e=>{if(e.persisted)check()});
+ setInterval(()=>{if(!document.hidden){tick();if(Date.now()-lastCheck>=(frame?30000:8000))check()}},500);
+ check();
+}
+</script></body></html>
