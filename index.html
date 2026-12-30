@@ -2711,11 +2711,11 @@ function drawColcha(X,B,o,dent){const L=o.len,oc=L.oc,pe=112,xp=-52,xh=Math.roun
   /* mãos segurando a barra */if(L.mao){const h=alt(xh);for(const s of[0,1]){const x=X+xh+2+s*14,y=B-h+6+s*20;disc(g,x-6,y+3,10,'#26406e');disc(g,x-6,y+3,8,'#3a62a8');disc(g,x,y,9,'#7a3f34');disc(g,x,y,7,'#e8b48c');for(let i=0;i<4;i++)R(x+3,y-7+i*4,7,3,i&1?'#e8b48c':'#f4c8a4')}}}
 const FUMQ=[];
 /* ===== LUZ DE FORA: um risco fino pela brecha; com a porta aberta, um clarão grande no chão ===== */
-function feixe(x0,x1,y,len,incl,abre,cor,al){g.fillStyle=cor;for(let j=0;j<len;j+=2){const q=Math.ceil((1-j/len)*14)/14;g.globalAlpha=al*q;const a=Math.round((x0+j*(incl-abre))/2)*2,b=Math.round((x1+j*(incl+abre))/2)*2;if(b>a)g.fillRect(a,y+j,b-a,2)}}
+function feixeQuarto(x0,x1,y,len,incl,abre,cor,al){g.fillStyle=cor;for(let j=0;j<len;j+=2){const q=Math.ceil((1-j/len)*14)/14;g.globalAlpha=al*q;const a=Math.round((x0+j*(incl-abre))/2)*2,b=Math.round((x1+j*(incl+abre))/2)*2;if(b>a)g.fillRect(a,y+j,b-a,2)}}
 const vaoP=()=>{const w=folhaW(GN.porta);return[PORTA_D-31+w,PORTA_D+31]},vaoG=()=>{const m=28*portaoAb()*.84;return[PORTAO-m,PORTAO+m]};
 function feixes(sx,sy){const Y=sy(QF),a=clamp((GN.porta-MEIA)/(1-MEIA),0,1),[p0,p1]=vaoP(),[m0,m1]=vaoG(),b=clamp((portaoAb()-.36)/.64,0,1);g.save();g.globalCompositeOperation='lighter';
-  feixe(sx(p0),sx(p1),Y,lerp(170,330,a),.62,lerp(.05,.3,a),'#ffcf86',lerp(.3,.34,a));feixe(sx(p0)+4,sx(p1)-2,Y,lerp(120,250,a),.62,lerp(.0,.16,a),'#fff0c4',lerp(.26,.3,a));
-  feixe(sx(m0),sx(m1),Y,lerp(110,230,b),-.22,lerp(.1,.42,b),'#5ad8b4',lerp(.26,.34,b));feixe(sx(m0)+2,sx(m1)-2,Y,lerp(70,160,b),-.22,lerp(.02,.2,b),'#c8fff0',lerp(.2,.28,b));g.restore();g.globalAlpha=1}
+  feixeQuarto(sx(p0),sx(p1),Y,lerp(170,330,a),.62,lerp(.05,.3,a),'#ffcf86',lerp(.3,.34,a));feixeQuarto(sx(p0)+4,sx(p1)-2,Y,lerp(120,250,a),.62,lerp(.0,.16,a),'#fff0c4',lerp(.26,.3,a));
+  feixeQuarto(sx(m0),sx(m1),Y,lerp(110,230,b),-.22,lerp(.1,.42,b),'#5ad8b4',lerp(.26,.34,b));feixeQuarto(sx(m0)+2,sx(m1)-2,Y,lerp(70,160,b),-.22,lerp(.02,.2,b),'#c8fff0',lerp(.2,.28,b));g.restore();g.globalAlpha=1}
 /* a luz no ar, com poeirinha brilhando, por cima de tudo */
 function raios(sx,sy){const Y=sy(QF),a=clamp((GN.porta-MEIA)/(1-MEIA),0,1),b=clamp((portaoAb()-.36)/.64,0,1),[p0,p1]=vaoP(),[m0,m1]=vaoG();g.save();g.globalCompositeOperation='lighter';
   for(const[x0,x1,H,L,inc,ab,c,al,n]of[[sx(p0),sx(p1),lerp(214,240,a),lerp(130,250,a),.62,lerp(.04,.24,a),'#ffd89a',lerp(.034,.03,a),14+a*16],[sx(m0),sx(m1),lerp(150,168,b),lerp(80,170,b),-.22,lerp(.05,.34,b),'#7af0cc',.032,10+b*12]]){
@@ -13404,6 +13404,39 @@ acordaLixo=(f=>function(){soltaV9();f()})(acordaLixo);
 /* a cena do contêiner anda sempre, mesmo que outra coisa do mapa queira segurar o ratinho nessa hora */
 updMundo=(f=>function(dt){const q=P.sc9,t=q&&q.t,r=f(dt);if(q&&P.sc9===q&&q.t===t&&dt>0){if(updNoite(dt)){updNovo(dt);return 1}}return r})(updMundo);
 
+/* Sinais do jogo para o observador. Sem mídia, texto de usuário ou dados do aparelho. */
+const gameCueNames=["grama","pedra","troca","clique","porta","pulo","vidro","moeda","gelo","bate","liquido","bolha","pano","pronto","queda","freada","lixo","garra","vento","chao","gluglu","mergulho","splat","puf","nado","lingua","susto","sss","quebra","croc","bote","gemido","grito","risca","gole","vomito","molhado","piu","xiu","entope","pancada","splat2","magia","madeira","gongo","sorte","derrota","funga","grilo","coracao","inspira","passaros","coaxo","gaviao","miau","jato","pata","vovo","tilinta","lata","sopro","soim","toc","ramo","portal","brilho","tosse","tombo","formiga","acorda","fofo","passagem","palha","tinido","soco","bloq","ko","vitoria","grito2","vush2","soco2","mola","geme","corte","flecha","pulsa","rolha","arco","estoca","papel","gota","vush","ron","pum","atchim","sino","zum","trovao","tapao","range","tampao","riso","esguicho","puxa","caixa","fogo1","espada","choque","estalo6","chaveG","ferro","folha","passo","metal","salto","corda","estala9"];
+const gameCues=[];
+let gameCueNo=0;
+fx=(original=>function(n){
+ const id=gameCueNames.indexOf(n);
+ if(id>=0&&mode!='menu'){
+  if(gameCues.length>=5)gameCues.shift();
+  gameCues.push([++gameCueNo,id,Date.now()]);
+ }
+ return original.apply(this,arguments)
+})(fx);
+netState=(original=>function(){
+ const o=original();
+ if(!o.m)return o;try{o.v7=1;
+ const round=Math.round,now=Date.now();
+ const death=P.morto>0?Math.ceil(P.morto*10):((emFase()&&FS.cai)||(mode=='lago'&&LAG.mor)||P.fle&&P.fle.fogo&&P.some||P.mortoPor&&fadeTo?1:0);
+ if(death)o.ko7=death;
+ if(gameCues.length&&now-gameCues[gameCues.length-1][2]<650)o.fx7=gameCues.filter(a=>now-a[2]<650).map(a=>[a[0],a[1]]);
+ if(mode=='festa'){
+  o.bt7=[Math.floor(BAT.b*4),BL.on?round(BL.p*20):-1,round(BL.rate*100),P.db||0];
+  if(DD.on)o.dd7=[DD.sem,DD.combo,round(DD.e*100),DD.st=='toca'?1:0,DD.nt.findIndex(n=>!n.ok),round(DD.cam*100),DD.ac,DD.max];
+ }
+ if(mode=='ninho')o.ni7=[NIN.c,NRK[NIN.st],round(NIN.mex*100),round(NIN.come*100),NIN.tem,NIN.pede||[]];
+ if(mode=='voo')o.vo7=[VOO.ida?1:0,round(VOO.t*10)];
+ if(mode=='bacteria')o.bc7=round(BC.t*10);
+ if(mode=='sapo')o.es7=[round(ES.ac),ES.vida,ES.cog?1:0,round(ES.t*10),ES.gotas.slice(0,6).map(a=>[round(a.x),round(a.y),round(a.av*10)])];
+ if(emFase())o.fs7=[FS.hp,FS.d,round(FS.t*10),FS.ens.slice(0,32).map((a,i)=>Math.abs(a.x-P.x)<360&&Math.abs(a.y-P.y)<260?[i,round(a.x),round(a.y),a.st,round(a.k*20),a.d]:null).filter(Boolean)];
+ if(mode=='after')o.af7=[round(AFT.t*10),round(AFT.vx),AFT.st];
+ if(mode=='vasos')o.va7=[round(VAS.t*10),round(VAS.z*100)];
+ }catch(error){delete o.v7}
+ return o
+})(netState);
 const HOT=null;if(HOT&&HOT.snapshot)HOT.snapshot(()=>{if(mode!='menu')store();return{play:mode!='menu'}});
 if(HOT&&HOT.ready)HOT.ready(d=>start(d));else start(HOT&&HOT.data);
 
