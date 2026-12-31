@@ -13422,6 +13422,10 @@ netState=(original=>function(){
  const round=Math.round,now=Date.now();
  const death=P.morto>0?Math.ceil(P.morto*10):((emFase()&&FS.cai)||(mode=='lago'&&LAG.mor)||P.fle&&P.fle.fogo&&P.some||P.mortoPor&&fadeTo?1:0);
  if(death)o.ko7=death;
+ if(mode=='grama'&&CO.st!='dorme'&&Math.hypot(P.x-CO.x,P.y-CO.y)<360){
+  o.co20=[CO.st,round(CO.t*100),round(CO.hx),round(CO.hy),round(CO.yaw*100),round(CO.boca*100),CO.li?1:0,CO.pegou?1:0,round((CO.bojo||0)*100),round((CO.esp||0)*100),round(CO.alvo?.[0]||CO.x),round(CO.alvo?.[1]||CO.y),round((CO.susto||0)*100),round((CO.olhaCima||0)*100),P.some?1:0];
+ }
+ if(P.mv&&(mode=='esgoto'||mode=='grama'&&pontoOn(P.x,P.y)))o.passo20=round((P.ph%2)*100);
  if(gameCues.length&&now-gameCues[gameCues.length-1][2]<650)o.fx7=gameCues.filter(a=>now-a[2]<650).map(a=>[a[0],a[1]]);
  if(mode=='festa'){
   o.bt7=[Math.floor(BAT.b*4),BL.on?round(BL.p*20):-1,round(BL.rate*100),P.db||0];
