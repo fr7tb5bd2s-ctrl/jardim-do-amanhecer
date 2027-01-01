@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Jardim do Amanhecer</title>
+<title>Backyard Secrets</title>
 <meta name="theme-color" content="#101c30">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Jardim">
+<meta name="apple-mobile-web-app-title" content="Backyard Secrets">
 <link rel="manifest" href="./manifest-v2.webmanifest">
 <link rel="apple-touch-icon" href="./ratinho-180.png">
 <link rel="icon" href="./ratinho-192.png">
@@ -27,9 +27,9 @@ output{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:t
 <body>
 <main id="panel"><section>
 <img src="ratinho-512.png" alt="Ratinho de boné vermelho">
-<h1>Jardim do Amanhecer</h1>
+<h1>Backyard Secrets</h1>
 <small>JOGO ONLINE</small>
-<p id="info" role="status">Conectando ao jardim…</p>
+<p id="info" role="status">Conectando ao jogo…</p>
 <button id="action" hidden>Instalar o jogo</button>
 <a id="play" hidden href="./?jogar=1">Jogar no navegador</a>
 </section></main>
@@ -45,7 +45,7 @@ if(!running){
  info.textContent=ios?'No Safari, toque em Compartilhar, escolha “Adicionar à Tela de Início” e ative “Abrir como App da Web”.':'No Chrome, abra o menu ⋮ e escolha “Adicionar à tela inicial” ou “Instalar aplicativo”.';
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;btn.hidden=false;info.textContent='Coloque o jogo na tela inicial e jogue com seus amigos.'});
  btn.onclick=async()=>{if(promptEvent){btn.hidden=true;await promptEvent.prompt();promptEvent=null}};
- addEventListener('appinstalled',()=>{info.textContent='Pronto! Abra o Jardim pelo ícone na tela inicial.';btn.hidden=true});
+ addEventListener('appinstalled',()=>{info.textContent='Pronto! Abra Backyard Secrets pelo ícone na tela inicial.';btn.hidden=true});
 }else{
  let frame,version='',req,pending='',deadline=0,since=0,connected=false,lastCheck=0,blocked=true;
  function show(text,retry=false){panel.hidden=false;info.textContent=text;btn.textContent='Tentar de novo';btn.hidden=!retry;if(frame)frame.inert=true}
@@ -55,8 +55,8 @@ if(!running){
  }
  function stop(text){req?.abort();req=null;blocked=true;drop();show(text,true)}
  function openGame(tag){
-  drop();version=tag;since=Date.now();show('Entrando no jardim…');
-  frame=document.createElement('iframe');frame.title='Jardim do Amanhecer';
+  drop();version=tag;since=Date.now();show('Entrando no jogo…');
+  frame=document.createElement('iframe');frame.title='Backyard Secrets';
   frame.allow='fullscreen; autoplay; gamepad';frame.allowFullscreen=true;frame.inert=true;
   frame.src='../index.html?app='+Date.now();document.body.append(frame);
  }
